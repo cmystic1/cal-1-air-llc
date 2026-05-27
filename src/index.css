@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Fixed-header dimensions consumed by scroll-to-section helpers and any
+       scroll-mt-[var(...)] utilities. Mobile has no topbar; the desktop
+       breakpoint override adds it back below. */
+    --nav-height: 72px;
+    --topbar-height: 0px;
+
+    --background: 40 33% 95%;
+    --foreground: 218 50% 12%;
+    --card: 40 25% 97%;
+    --card-foreground: 218 50% 12%;
+    --popover: 40 25% 97%;
+    --popover-foreground: 218 50% 12%;
+    --primary: 218 50% 12%;
+    --primary-foreground: 40 33% 95%;
+    --secondary: 38 30% 93%;
+    --secondary-foreground: 218 50% 12%;
+    --muted: 35 18% 91%;
+    --muted-foreground: 30 5% 45%;
+    --accent: 210 65% 48%;
+    --accent-foreground: 40 33% 97%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 35 15% 88%;
+    --input: 35 15% 88%;
+    --ring: 210 65% 48%;
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  /* Topbar (phone / email / location strip) appears at lg and above — at
+     that breakpoint the total header height grows. Keep this aligned with
+     the hidden/block classes in Navbar's topbar markup. */
+  @media (min-width: 1024px) {
+    :root {
+      --topbar-height: 36px;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    color: #1B2A41;
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    position: relative;
+  }
+
+  #root {
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tighter;
+    color: #0F1A2E;
+  }
+
+  ::selection {
+    background: rgba(43, 125, 201, 0.2);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Site-wide container: 85% of viewport on tablet+, full-width on mobile. */
+  .container {
+    max-width: 100%;
+  }
+  @media (min-width: 768px) {
+    .container {
+      max-width: 85%;
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar — terracotta accent */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0F1A2E; }
+::-webkit-scrollbar-thumb { background: #2B7DC9; border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: #1B5FA0; }
+
+/* Kinetic marquee */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Reverse marquee */
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.animate-marquee-reverse {
+  animation: marquee-reverse 25s linear infinite;
+}
+
+/* Breathing pulse */
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* Float */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Shimmer loading */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(43,125,201,0.06) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+/* GSAP SplitText line wrapper — each line is its own block, mask clips on y-reveal.
+   padding-bottom keeps descenders (g, y, p) inside the mask when leading is tight. */
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.15em;
+}
+
+/* ─── PRE-HIDE FOR GSAP ───────────────────────────────────────────────────
+   Elements tagged with data-animate render hidden from paint 0. GSAP's
+   fromTo() then animates them TO visible. Without this, the browser paints
+   the final state, then JS snaps it to hidden before animating in — that's
+   the flicker users see. Pre-hiding eliminates the flash entirely.
+
+   Transform aliases (y, scale) are set via gsap.fromTo()'s fromVars; only
+   opacity needs a CSS initial value because the fromVars is applied
+   synchronously to transforms but would otherwise paint visible first. */
+[data-animate="hero-headline"],
+[data-animate="hero-chars"],
+[data-animate="hero-sub"],
+[data-animate="section-heading"],
+[data-animate="reveal"],
+[data-animate="reveal-scale"],
+[data-animate="slide-left"],
+[data-animate="slide-right"],
+[data-animate="image-reveal"],
+[data-animate="quote-pop"] {
+  opacity: 0;
+}
+[data-animate="hero-cta"] > *,
+[data-animate="stagger"] > *,
+[data-animate="stagger-cards"] > *,
+[data-animate="stars-fill"] > * {
+  opacity: 0;
+}
+[data-animate="pill"] {
+  clip-path: inset(0% 100% 0% 0%);
+}
+[data-animate="image-scale"] {
+  clip-path: inset(0% 0% 100% 0%);
+}
+
+/* Once GSAP sets up, this class flips on <html> and releases the CSS hide so
+   transforms applied by GSAP don't fight a CSS opacity:0 rule mid-tween. */
+html.gsap-ready [data-animate="hero-headline"],
+html.gsap-ready [data-animate="hero-chars"],
+html.gsap-ready [data-animate="hero-sub"],
+html.gsap-ready [data-animate="section-heading"],
+html.gsap-ready [data-animate="reveal"],
+html.gsap-ready [data-animate="reveal-scale"],
+html.gsap-ready [data-animate="slide-left"],
+html.gsap-ready [data-animate="slide-right"],
+html.gsap-ready [data-animate="image-reveal"],
+html.gsap-ready [data-animate="quote-pop"],
+html.gsap-ready [data-animate="hero-cta"] > *,
+html.gsap-ready [data-animate="stagger"] > *,
+html.gsap-ready [data-animate="stagger-cards"] > *,
+html.gsap-ready [data-animate="stars-fill"] > * {
+  opacity: initial;
+}
+
+/* Fallback reveal when GSAP never runs — reduced motion handled elsewhere,
+   this catches JS-disabled or hook-failed cases. */
+@keyframes gsap-fallback-reveal {
+  to { opacity: 1; clip-path: inset(0% 0% 0% 0%); transform: none; }
+}
+html:not(.gsap-ready) [data-animate="hero-headline"],
+html:not(.gsap-ready) [data-animate="hero-chars"],
+html:not(.gsap-ready) [data-animate="hero-sub"],
+html:not(.gsap-ready) [data-animate="section-heading"],
+html:not(.gsap-ready) [data-animate="reveal"],
+html:not(.gsap-ready) [data-animate="reveal-scale"],
+html:not(.gsap-ready) [data-animate="slide-left"],
+html:not(.gsap-ready) [data-animate="slide-right"],
+html:not(.gsap-ready) [data-animate="image-reveal"],
+html:not(.gsap-ready) [data-animate="image-scale"],
+html:not(.gsap-ready) [data-animate="quote-pop"],
+html:not(.gsap-ready) [data-animate="hero-cta"] > *,
+html:not(.gsap-ready) [data-animate="stagger"] > *,
+html:not(.gsap-ready) [data-animate="stagger-cards"] > *,
+html:not(.gsap-ready) [data-animate="stars-fill"] > *,
+html:not(.gsap-ready) [data-animate="pill"] {
+  animation: gsap-fallback-reveal 0.4s ease-out 2s forwards;
+}
+
+[data-animate="parallax"],
+[data-animate="hero-bg"] {
+  will-change: transform;
+}
+
+/* Lenis — recommended baseline styles for stable smoothing */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Grain texture overlay */
+.grain-overlay::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
